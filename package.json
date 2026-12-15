@@ -1,0 +1,29 @@
+{
+  "name": "midterm-2",
+  "version": "1.0.0",
+  "description": "",
+  "main": "MidTerm-2/Routes/server.js",
+"scripts": {
+    "start": "node ./MidTerm-2/Routes/server.js",
+    "dev": "nodemon ./MidTerm-2/Routes/server.js"
+},
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ayush09-ai/FSD-MT2_CSE16_2500320100372.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/ayush09-ai/FSD-MT2_CSE16_2500320100372/issues"
+  },
+  "homepage": "https://github.com/ayush09-ai/FSD-MT2_CSE16_2500320100372#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "mongoose": "^9.13.5"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
