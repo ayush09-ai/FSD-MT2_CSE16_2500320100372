@@ -3,10 +3,10 @@
   "version": "1.0.0",
   "description": "",
   "main": "MidTerm-2/Routes/server.js",
-"scripts": {
+  "scripts": {
     "start": "node ./MidTerm-2/Routes/server.js",
     "dev": "nodemon ./MidTerm-2/Routes/server.js"
-},
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ayush09-ai/FSD-MT2_CSE16_2500320100372.git"
@@ -20,7 +20,9 @@
   },
   "homepage": "https://github.com/ayush09-ai/FSD-MT2_CSE16_2500320100372#readme",
   "dependencies": {
+    "dotenv": "^18.0.10",
     "express": "^5.3.0",
+    "mongodb": "^7.10.0",
     "mongoose": "^9.13.5"
   },
   "devDependencies": {
