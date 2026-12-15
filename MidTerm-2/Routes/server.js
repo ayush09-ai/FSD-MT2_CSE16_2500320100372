@@ -289,97 +289,116 @@ app.delete("/api/cart/:productId", async (req, res) => {
 // =================================
 
 const orderSchema = new mongoose.Schema({
-    items: [{
-        product: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "Product"
-        },
-        quantity: Number,
-        price: Number
-    }],
-    totalAmount: Number,
+
+    userName: {
+        type: String,
+        required: true
+    },
+
+    products: [
+        {
+            productId: {
+                type: mongoose.Schema.Types.ObjectId,
+                ref: "Product"
+            },
+
+            quantity: {
+                type: Number,
+                required: true
+            }
+        }
+    ],
+
+    totalAmount: {
+        type: Number,
+        required: true
+    },
+
+    orderStatus: {
+        type: String,
+        default: "Pending"
+    },
+
     orderDate: {
         type: Date,
         default: Date.now
-    },
-    status: {
-        type: String,
-        default: "Placed"
     }
+
 });
 
 const Order = mongoose.model("Order", orderSchema);
 
-// POST - Place Order
+
+// =================================
+// 1. POST - PLACE NEW ORDER
+// =================================
+
 app.post("/api/orders", async (req, res) => {
+
     try {
-        const cart = await Cart.findOne().populate("items.product");
 
-        if (!cart || cart.items.length === 0) {
-            return res.status(400).json({
-                message: "Cart is empty"
-            });
-        }
+        const { userName, products, totalAmount, orderStatus } = req.body;
 
-        let totalAmount = 0;
-        const orderItems = [];
-
-        for (const item of cart.items) {
-            const product = item.product;
-
-            if (!product || product.stock < item.quantity) {
-                return res.status(400).json({
-                    message: "Product unavailable or insufficient stock"
-                });
-            }
-
-            totalAmount += product.price * item.quantity;
-
-            orderItems.push({
-                product: product._id,
-                quantity: item.quantity,
-                price: product.price
-            });
-        }
-
-        const order = await Order.create({
-            items: orderItems,
-            totalAmount
+        const order = new Order({
+            userName,
+            products,
+            totalAmount,
+            orderStatus
         });
 
-        for (const item of cart.items) {
-            await Product.findByIdAndUpdate(item.product._id, {
-                $inc: { stock: -item.quantity }
-            });
-        }
-
-        cart.items = [];
-        await cart.save();
+        await order.save();
 
         res.status(201).json({
             message: "Order placed successfully",
             order
         });
-    } catch (err) {
-        res.status(500).json({ message: err.message });
+
     }
+    catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
+
 });
 
-// GET - Get All Orders
+
+// =================================
+// 2. GET - RETRIEVE ALL ORDERS
+// =================================
+
 app.get("/api/orders", async (req, res) => {
+
     try {
-        const orders = await Order.find().populate("items.product");
-        res.status(200).json(orders);
-    } catch (err) {
-        res.status(500).json({ message: err.message });
+
+        const orders = await Order.find()
+            .populate("products.productId");
+
+        res.status(200).json({
+            message: "All orders retrieved successfully",
+            orders
+        });
+
     }
+    catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
+
 });
 
-// GET - Get Order By ID
+
+// =================================
+// 3. GET - RETRIEVE ORDER BY ID
+// =================================
+
 app.get("/api/orders/:id", async (req, res) => {
+
     try {
+
         const order = await Order.findById(req.params.id)
-            .populate("items.product");
+            .populate("products.productId");
 
         if (!order) {
             return res.status(404).json({
@@ -387,10 +406,18 @@ app.get("/api/orders/:id", async (req, res) => {
             });
         }
 
-        res.status(200).json(order);
-    } catch (err) {
-        res.status(400).json({ message: "Invalid order ID" });
+        res.status(200).json({
+            message: "Order retrieved successfully",
+            order
+        });
+
     }
+    catch (error) {
+        res.status(500).json({
+            error: error.message
+        });
+    }
+
 });
 
 
